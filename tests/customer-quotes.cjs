@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict');
+const quotes=require('../catalogo-quotes.js');
+const {appDOM}=require('./helpers/app-dom.cjs');
+(async()=>{
+ assert.deepEqual(quotes.calculate([{quantity:'10',price:'2.35'},{quantity:'5',price:'1.20'}],'4.50'),{amounts:[2350,600],subtotal:2950,shipping:450,total:3400});
+ assert.equal(quotes.calculate([{quantity:'3',price:'0.10'}],'0').total,30);
+ for(const lines of [[],[{quantity:'1.5',price:'2'}],[{quantity:'-1',price:'2'}],[{quantity:'1',price:'1.234'}],[{quantity:'1',price:''}]])assert.throws(()=>quotes.calculate(lines,'0'));
+ assert.throws(()=>quotes.calculate([{quantity:'1',price:'2'}],'-1'));
+ const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+ const app=await appDOM('admin.html',null,'',false,storage);await app.session({uid:'admin',email:'admin@example.test'});
+ app.emit('dev3dCatalogoPublico',{a:{nombre:'Llavero',precio:2.35},b:{nombre:'Figura',precio:1.20}});app.emit('dev3dCatalogoMayorista',{a:{precio:1,minimo:5}});
+ app.node('goQuotes').onclick();assert.equal(app.node('quotesView').hidden,false);assert.equal(app.node('catalogView').hidden,true);
+ app.node('quoteProduct').value='a';app.node('quoteAdd').onclick();
+ let inputs=app.node('quoteLines').querySelectorAll('input');inputs[0].value='10';inputs[0].oninput();
+ app.node('quoteProduct').value='b';app.node('quoteAdd').onclick();inputs=app.node('quoteLines').querySelectorAll('input');inputs[2].value='5';inputs[2].oninput();
+ app.node('quoteShipping').value='4.50';app.node('quoteShipping').oninput();assert.match(app.node('quoteTotal').textContent,/34,00/);
+ app.emit('dev3dCatalogoPublico',{a:{nombre:'Llavero',precio:99},b:{nombre:'Figura',precio:1.20}});assert.match(app.node('quoteTotal').textContent,/34,00/);
+ app.node('quoteTariff').value='trade';app.node('quoteTariff').onchange();assert.equal(app.node('quoteProduct').querySelector('option[value="b"]').disabled,true);
+ inputs[0].value='0';inputs[0].oninput();assert.equal(app.node('quoteCopy').disabled,true);inputs[0].value='10';inputs[0].oninput();
+ await app.session(null);assert.equal(app.node('quoteLines').children.length,0);assert.equal(app.node('quotePrintText').textContent,'');
+ await app.session({uid:'other',email:'admin@example.test'});assert.equal(app.node('quoteLines').children.length,0);
+ await app.session({uid:'admin',email:'admin@example.test'});assert.equal(app.node('quoteLines').children.length,2);assert.match(app.node('quoteTotal').textContent,/34,00/);
+ app.node('quoteNew').onclick();assert.equal(app.node('quoteResetDialog').open,true);app.node('quoteResetCancel').onclick();assert.equal(app.node('quoteLines').children.length,2);
+ app.node('quoteNew').onclick();app.node('quoteResetConfirm').onclick();assert.equal(app.node('quoteLines').children.length,0);
+ assert.equal(app.state.writes.length,0);
+ console.log('PASS: customer quotes, exact cents, quantities, shipping, tariffs, price snapshots, validation, local restore, account isolation and modal reset; no catalog writes.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

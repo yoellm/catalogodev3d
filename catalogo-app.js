@@ -12,6 +12,7 @@
   let adminProductPage = 1;
   let historyView=null,submitOrder=null,historyStop=null;
   let pricingDraft=null,budgetAPI=null,pendingCalculation=null,recalculateRequest=0;
+  const quotes=adminPage&&window.CATALOGO_QUOTES?window.CATALOGO_QUOTES.mount({document,getCatalog:()=>({products:publicProducts,wholesale}),storage:orderStorage(),clipboard:()=>navigator.clipboard,print:()=>window.print()}):null;
   const uploadedGallery=new Map();
   let categoryFromLink=catalogPage?new URL('https://www.dev3dstudio.es/catalogo.html'+(location.search||'')).searchParams.get('categoria'):null;
   function renderCategoryNavigation(){
@@ -137,7 +138,8 @@
   }
   function showAdminView(view) {
     if (!admin || !adminPage) return;
-    if (!['home','catalog','shops','calculator','orders'].includes(view)) view = 'home';
+    if (!['home','catalog','shops','calculator','orders','quotes'].includes(view)) view = 'home';
+    if($('quotesView'))$('quotesView').hidden=view!=='quotes';
     $('adminDashboard').hidden = view !== 'home';
     $('catalogView').hidden = view !== 'catalog';
     $('productWorkspace').hidden = view !== 'catalog';
@@ -147,6 +149,7 @@
     $('closeCalculator').hidden = view === 'home';
     const content = {
       home:['Panel de administración','Elige qué quieres hacer. Todas tus herramientas, en un solo lugar.'],
+      quotes:['Presupuestos','Combina productos, ajusta cantidades y añade el envío para preparar el total de tu cliente.'],
       catalog:['Gestión del catálogo','Añade productos, fotografías y precios para particulares y tiendas.'],
       shops:['Gestión de tiendas','Crea cuentas y gestiona el acceso a tus precios mayoristas.'],
       calculator:['Calculadora de precios','Calcula tus costes y convierte el resultado en un nuevo producto.'],
@@ -363,6 +366,7 @@
     }
     function renderAdmin() {
       if (!admin) return;
+      quotes?.sync();
       if(pricingDraft)renderPriceTargets();
       const productCount=Object.keys(publicProducts).length,shopCount=Object.keys(shops).length;
       $('dashboardProducts').textContent = productCount + (productCount===1?' producto':' productos');
@@ -469,6 +473,7 @@
     if (adminPage) {
       function showCalculator(open) { showAdminView(open ? 'calculator' : 'catalog'); }
       $('goCatalog').onclick = () => showAdminView('catalog');
+      if($('goQuotes'))$('goQuotes').onclick = () => showAdminView('quotes');
       $('goShops').onclick = () => showAdminView('shops');
       $('goOrders').onclick = () => showAdminView('orders');
       $('pricingSearch').oninput=renderPriceTargets;$('pricingTarget').onchange=previewPriceTarget;
@@ -573,6 +578,7 @@
       uploadedGallery.clear();commerce?.resetSession(user?.uid||'public');
       renderCategoryNavigation();
       admin = window.CATALOGO_NAVIGATION.roleFor(user,null,window.CATALOGO_CONFIG.ADMIN_EMAILS) === 'admin';
+      quotes?.session(admin?user.uid:null);
       setSessionUI(admin ? 'admin' : user ? 'member' : 'public');
       if (shopPage && admin) { location.replace('admin.html'); return; }
       if (adminPage) {
