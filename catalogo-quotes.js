@@ -23,11 +23,33 @@
       const result=calculate(lines,$('quoteShipping').value);
       return ['DEV3D Studio · Presupuesto',$('quoteClient').value.trim()?'Cliente: '+$('quoteClient').value.trim():'',...lines.map((line,i)=>line.name+' · '+line.quantity+' uds. × '+money(cents(line.price))+' = '+money(result.amounts[i])),'Productos: '+money(result.subtotal),'Envío: '+money(result.shipping),'TOTAL A COBRAR: '+money(result.total),$('quoteNotes').value.trim()].filter(Boolean).join('\n');
     }
+    function printDocument(result){
+      const sheet=$('quotePrintText');sheet.replaceChildren();if(!result)return;
+      const block=(tag,cls,text)=>{const n=node(tag,text);n.className=cls;return n;};
+      const header=block('header','quote-document-header'),brand=block('div','quote-document-brand'),logo=node('img');
+      logo.src='logo-header.svg';logo.alt='DEV3D Studio';logo.width=116;logo.height=102;
+      brand.append(logo,block('p','quote-document-tagline','Diseño e impresión 3D'));
+      const heading=block('div','quote-document-heading');heading.append(node('h1','Presupuesto'),node('p',new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'}).format(new Date())));
+      header.append(brand,heading);sheet.append(header);
+      const client=$('quoteClient').value.trim();
+      if(client){const recipient=block('section','quote-document-client');recipient.append(node('h2','Preparado para'),node('p',client));sheet.append(recipient);}
+      const table=block('table','quote-document-table'),caption=node('caption','Detalle de productos'),thead=node('thead'),titles=node('tr');
+      for(const label of ['Producto','Unidades','Precio / ud.','Importe']){const th=node('th',label);th.scope='col';titles.append(th);}
+      thead.append(titles);const tbody=node('tbody');
+      lines.forEach((line,i)=>{const row=node('tr'),name=node('td');name.append(node('strong',line.name));if(line.reference)name.append(node('small',line.reference));row.append(name,node('td',line.quantity),node('td',money(cents(line.price))),node('td',money(result.amounts[i])));tbody.append(row);});
+      table.append(caption,thead,tbody);sheet.append(table);
+      const ending=block('div','quote-document-ending'),notes=block('section','quote-document-notes');
+      if($('quoteNotes').value.trim())notes.append(node('h2','Notas y condiciones'),node('p',$('quoteNotes').value.trim()));
+      const totals=block('dl','quote-document-totals');
+      for(const [label,key] of [['Productos','subtotal'],['Envío','shipping'],['Total del presupuesto','total']]){const row=node('div');if(key==='total')row.className='quote-document-grand';row.append(node('dt',label),node('dd',money(result[key])));totals.append(row);}
+      ending.append(notes,totals);sheet.append(ending);
+      const footer=block('footer','quote-document-footer');footer.append(node('strong','DEV3D Studio'),node('span','www.dev3dstudio.es'),node('span','WhatsApp · 678 746 953'));sheet.append(footer);
+    }
     function totals(){
       let result;try{result=calculate(lines,$('quoteShipping').value);message('');}catch(error){message(error.message);}
       for(const [id,key] of [['quoteSubtotal','subtotal'],['quoteDelivery','shipping'],['quoteTotal','total']])$(id).textContent=result?money(result[key]):'—';
       $('quoteCopy').disabled=$('quotePrint').disabled=!result;
-      $('quotePrintText').textContent=result?summary():'';
+      printDocument(result);
       [...$('quoteLines').children].forEach((row,i)=>{row.querySelector('output').textContent=result?money(result.amounts[i]):'—';});
       persist();
     }
@@ -71,7 +93,7 @@
     $('quoteSearch').oninput=sync;$('quoteTariff').onchange=sync;
     for(const id of ['quoteClient','quoteNotes','quoteShipping'])$(id).oninput=totals;
     $('quoteCopy').onclick=async()=>{const uid=owner;try{const text=summary();if(!clipboard()?.writeText)throw Error();await clipboard().writeText(text);if(owner===uid)message('Resumen copiado. Ya puedes pegarlo en el mensaje al cliente.');}catch{if(owner===uid){$('quoteCopyText').value=summary();$('quoteCopyText').hidden=false;$('quoteCopyText').focus();$('quoteCopyText').select?.();message('Selecciona y copia el resumen de este campo.');}}};
-    $('quotePrint').onclick=()=>{try{summary();print();}catch(error){message(error.message);}};
+    $('quotePrint').onclick=async()=>{try{printDocument(calculate(lines,$('quoteShipping').value));await document.fonts?.ready;const logo=$('quotePrintText').querySelector('img');if(logo?.decode)await logo.decode().catch(()=>{});print();}catch(error){message(error.message);}};
     $('quoteNew').onclick=()=>{$('quoteResetDialog').showModal();};
     $('quoteResetCancel').onclick=()=>$('quoteResetDialog').close();
     $('quoteResetConfirm').onclick=()=>{lines=[];for(const id of ['quoteClient','quoteNotes'])$(id).value='';$('quoteShipping').value='0.00';$('quoteCopyText').hidden=true;$('quoteResetDialog').close();render();};

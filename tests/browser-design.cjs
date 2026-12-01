@@ -180,6 +180,17 @@ async function checkLayout(page, label) {
       await page.emulateMedia({media:'print'});
       assert.equal(await page.locator('#quotePrintSheet').isVisible(),true);
       assert.equal(await page.locator('#quotesView').isVisible(),false);
+      assert.equal(await page.locator('.quote-document-table tbody tr').count(),2);
+      assert.match(await page.locator('.quote-document-grand').textContent(),/184,50/);
+      assert.equal(await page.locator('.quote-document-brand img').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+      if(width===1440){
+        await page.screenshot({path:path.join(output,'quote-print.png'),fullPage:true});
+        await page.pdf({path:path.join(output,'quote-print.pdf'),preferCSSPageSize:true,printBackground:true});
+        await page.emulateMedia({media:'screen'});
+        await page.evaluate(()=>{for(let i=0;i<38;i++)document.getElementById('quoteAdd').click();});
+        await page.emulateMedia({media:'print'});
+        await page.pdf({path:path.join(output,'quote-print-long.pdf'),preferCSSPageSize:true,printBackground:true});
+      }
       await page.emulateMedia({media:'screen'});
       await page.locator('#closeCalculator').click();
       await page.locator('#goCatalog').click();await page.locator('#newProduct').click();
