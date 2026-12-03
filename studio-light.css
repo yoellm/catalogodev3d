@@ -322,15 +322,17 @@ body[data-admin] .workspace-heading h1{font-weight:800}
 .quote-line{display:grid;grid-template-columns:minmax(0,1fr) 90px 135px 100px auto;gap:14px;align-items:center;padding-block:20px;border-bottom:1px solid #dce4ef}
 .quote-line>div{overflow-wrap:anywhere}.quote-line small{display:block;color:#526278;margin-top:6px}.quote-line label{margin:0;font-size:12px}.quote-line input{width:100%;min-width:0}.quote-line output{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .quote-summary{background:#f3f6fc;padding:26px;border-radius:14px;position:sticky;top:24px}
+.quote-shipping-breakdown{white-space:pre-line;font-size:12px;line-height:1.8;color:#33445d}.quote-fuel-source{display:block;font-size:12px;margin:12px 0 24px;overflow-wrap:anywhere}.quote-summary select{width:100%;min-width:0}.quote-summary input[readonly]{background:#edf3ff;font-weight:600}.quote-document-notes h2:not(:first-child){margin-top:5mm}
 .quote-summary dl{margin:28px 0}.quote-summary dl>div{display:flex;justify-content:space-between;gap:16px;margin-top:16px}.quote-summary dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}.quote-grand-total{border-top:1px solid #dce4ef;padding-top:22px;font-weight:800;font-size:22px}.quote-actions{display:grid;gap:12px}.quote-summary textarea{margin-top:20px;min-height:220px}#quotePrintSheet{display:none}
 @media(max-width:1100px){.quote-layout{grid-template-columns:minmax(0,1fr) 300px;gap:24px}.quote-line{grid-template-columns:1fr 1fr}.quote-line>div{grid-column:1/-1}.quote-line output{text-align:left}}
 @media(max-width:760px){.quote-layout{grid-template-columns:1fr}.quote-summary{position:static}.quote-picker,.quote-summary{padding:20px}.quote-line{gap:14px}.quote-grand-total{font-size:21px}}
 /* A branded document, separate from the editing controls and clipboard summary. */
 @page{size:A4;margin:16mm}
+@page quote-document{size:A4;margin:0 16mm}
 @media print{
  body[data-admin-view="quotes"],body[data-admin-view="quotes"] main,body[data-admin-view="quotes"] #adminPanel{margin:0!important;padding:0!important;max-width:none!important;width:auto!important;background:#fff!important}
- #quotePrintSheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}
- #quotePrintText{font:10pt/1.5 Manrope,sans-serif;color:#152236;overflow-wrap:anywhere}
+ #quotePrintSheet{page:quote-document;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #quotePrintText{font:10pt/1.5 Manrope,sans-serif;color:#152236;overflow-wrap:anywhere;padding-block:16mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}
  .quote-document-header{display:flex;align-items:center;justify-content:space-between;gap:12mm;padding-bottom:7mm;margin-bottom:8mm;border-bottom:1.2mm solid #165dff;break-inside:avoid}
  .quote-document-brand img{display:block;width:29mm;height:auto}
  .quote-document-tagline{margin:3mm 0 0;color:#526278;font-size:8pt}
