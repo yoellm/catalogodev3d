@@ -2,6 +2,7 @@
   "database": [
     {
       "target": "catalogo",
+      "predeploy": "node check-shared-rules.cjs",
       "rules": "database.rules.json"
     }
   ],
@@ -9,6 +10,7 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "check-shared-rules.cjs",
       ".firebaserc",
       "database.rules.json",
       "README.md",
