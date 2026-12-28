@@ -55,7 +55,7 @@
     const message=text=>{$('quoteMessage').textContent=text;};
     const shippingFields=['quoteShippingMode','quoteShippingBand','quoteShippingExtra','quoteFuel','quoteFuelMethod','quoteShippingMonth','quoteDieselPrice'];
     const draft=()=>({client:$('quoteClient').value,notes:$('quoteNotes').value,shipping:$('quoteShipping').value,shippingSettings:Object.fromEntries(shippingFields.map(id=>[id,$(id).value])),lines});
-    function shippingDescription(detail){return ['Correos · Paq Premium domicilio · Zona 3','Tarifa sin IVA: '+money(detail.base),detail.reference?'Diésel de referencia: '+detail.reference:'','Combustible ('+detail.fuelPercent.toLocaleString('es-ES')+' %): '+money(detail.fuel),'IVA del envío (21 %): '+money(detail.vat)].filter(Boolean).join('\n');}
+    function shippingDescription(detail){return ['Correos · Paq Premium domicilio · Zona 3','Tarifa sin IVA: '+money(detail.base),detail.reference?'Diésel de referencia: '+detail.reference:'','Combustible ('+detail.fuelPercent.toLocaleString('es-ES')+' %): '+money(detail.fuel),'IVA del envío (21 %): '+money(detail.vat),'Coste real: '+money(detail.total)+' / Redondeado: '+money(Math.ceil(detail.total/100)*100)].filter(Boolean).join('\n');}
     function loadDieselReference(){let known;try{known=dieselReferences[referenceMonth($('quoteShippingMonth').value)];}catch{}$('quoteDieselPrice').value=known?.price||'';}
     function fuelSettings(){
       const byPrice=$('quoteFuelMethod').value==='table';$('quoteDieselOptions').hidden=!byPrice;$('quoteFuel').readOnly=byPrice;
@@ -73,7 +73,7 @@
         fuelSettings();
         detail=zone3Shipping($('quoteShippingBand').value,$('quoteShippingExtra').value,$('quoteFuel').value);
         if($('quoteFuelMethod').value==='table')detail.reference=$('quoteDieselPrice').value.replace('.',',')+' €/l · '+monthLabel(referenceMonth($('quoteShippingMonth').value));
-        $('quoteShipping').value=(detail.total/100).toFixed(2);
+        $('quoteShipping').value=Math.ceil(detail.total/100).toFixed(2);
       }
       const result=calculate(lines,$('quoteShipping').value);if(detail)result.shippingDetails=detail;return result;
     }
