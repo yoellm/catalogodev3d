@@ -99,7 +99,6 @@
       table.append(caption,thead,tbody);sheet.append(table);
       const ending=block('div','quote-document-ending'),notes=block('section','quote-document-notes');
       if($('quoteNotes').value.trim())notes.append(node('h2','Notas y condiciones'),node('p',$('quoteNotes').value.trim()));
-      if(result.shippingDetails)notes.append(node('h2','Desglose del envío'),node('p',shippingDescription(result.shippingDetails)));
       const totals=block('dl','quote-document-totals');
       for(const [label,key] of [['Productos','subtotal'],['Envío','shipping'],['Total del presupuesto','total']]){const row=node('div');if(key==='total')row.className='quote-document-grand';row.append(node('dt',label),node('dd',money(result[key])));totals.append(row);}
       ending.append(notes,totals);sheet.append(ending);

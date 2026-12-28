@@ -182,7 +182,9 @@ async function checkLayout(page, label) {
       await page.locator('#quoteShippingMonth').dispatchEvent('change');
       assert.equal(await page.locator('#quoteFuel').inputValue(),'12.4');
       assert.equal(await page.locator('#quoteShipping').inputValue(),'4.83');
-      assert.match(await page.locator('#quotePrintText').textContent(),/octubre de 2026/);
+      assert.match(await page.locator('#quoteShippingBreakdown').textContent(),/octubre de 2026/);
+      assert.doesNotMatch(await page.locator('#quotePrintText').textContent(),/Correos|octubre de 2026|Combustible|IVA del envío/);
+      assert.match(await page.locator('.quote-document-totals').textContent(),/Envío\s*4,83/);
       await page.screenshot({path:path.join(output,`diesel-${width}.png`),fullPage:true});
       await page.locator('#quoteFuelMethod').selectOption('manual');
       await page.locator('#quoteFuel').fill('');
@@ -193,7 +195,7 @@ async function checkLayout(page, label) {
       await checkLayout(page,`${width} Correos shipping`);views++;
       await page.screenshot({path:path.join(output,`shipping-${width}.png`),fullPage:true});
       await page.emulateMedia({media:'print'});
-      assert.match(await page.locator('.quote-document-notes').textContent(),/IVA del envío/);
+      assert.doesNotMatch(await page.locator('.quote-document-notes').textContent(),/IVA del envío/);
       if(width===1440)await page.pdf({path:path.join(output,'quote-shipping.pdf'),preferCSSPageSize:true,printBackground:true});
       await page.emulateMedia({media:'screen'});
       await page.locator('#quoteShippingMode').selectOption('manual');
